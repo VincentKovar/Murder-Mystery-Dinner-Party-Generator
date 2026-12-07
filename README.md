@@ -23,7 +23,7 @@
 
 ## Live Deployments
 
-- **GitHub Pages (Static Edition):** [https://vincentkovar.github.io/noir-and-alibi/](https://vravok.github.io/noir-and-alibi/)
+- **GitHub Pages (Static Edition):** [https://vincentkovar.github.io/noir-and-alibi/](https://vincentkovar.github.io/noir-and-alibi/)
 - **Production Full-Stack App (with Server-Side Gemini AI):** [https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app](https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app)
 
 > **Static vs. Full-Stack Note:** On GitHub Pages, the client bundle runs all three built-in mysteries, the instant procedural mystery generator, suspect dossiers, interactive logic grid, secret ballots, and printable party kits completely offline in the browser. Full-stack hosting (`server.ts`) additionally unlocks live narrative generation via the Gemini API.
@@ -99,7 +99,7 @@
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/vravok/noir-and-alibi.git
+git clone https://github.com/vincentkovar/noir-and-alibi.git
 cd noir-and-alibi
 npm install
 ```
@@ -140,7 +140,7 @@ NODE_ENV=production npm run start
 | `POST` | `/api/generate-mystery` | Accepts `{ scenario, era, tone, difficulty, playerCount, archetypes, customVictim, specialTwist }` and returns a structured `MysteryGame` JSON payload (with automatic procedural fallback). |
 
 ### 5. Deploying to GitHub Pages
-To publish the static edition to `https://vravok.github.io/noir-and-alibi/`:
+To publish the static edition to `https://vincentkovar.github.io/noir-and-alibi/`:
 1. Run `npm run build` to generate the static bundle in `dist/`.
 2. Deploy `dist/` to the `gh-pages` branch (or configure **Settings → Pages** in GitHub to publish via GitHub Actions).
 3. If hosting under a repository subpath (`/noir-and-alibi/`), build with `--base=/noir-and-alibi/` (`npx vite build --base=/noir-and-alibi/`).
