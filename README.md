@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vravok.github.io/noir-and-alibi/">
+  <a href="https://vincentkovar.github.io/noir-and-alibi/">
     <img src="https://img.shields.io/badge/GitHub%20Pages-Live%20Static%20Site-d97706?style=for-the-badge&logo=github" alt="GitHub Pages" />
   </a>
   <a href="https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app">
