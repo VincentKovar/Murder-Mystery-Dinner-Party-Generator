@@ -5,6 +5,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Relative asset paths so the GitHub Pages build works from the
+    // /<repo-name>/ subfolder. Normal builds keep the root path.
+    base: process.env.VITE_STATIC_DEMO === 'true' ? './' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

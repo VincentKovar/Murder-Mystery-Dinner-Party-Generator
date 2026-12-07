@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MysteryGame, Difficulty } from '../types';
 import { generateProceduralMystery } from '../utils/proceduralGenerator';
+import { generateMysteryInBrowser } from '../utils/mysteryAI';
 import { soundFX } from '../utils/audio';
 import {
   Sparkles,
@@ -13,7 +14,20 @@ import {
   RefreshCw,
   Sliders,
   Compass,
+  KeyRound,
 } from 'lucide-react';
+
+// True in the GitHub Pages build, where there is no server to call.
+const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
+const KEY_STORAGE = 'noir-alibi-gemini-key';
+
+function readSavedKey(): string {
+  try {
+    return localStorage.getItem(KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
+}
 
 interface GeneratorViewProps {
   onGameCreated: (game: MysteryGame) => void;
@@ -111,6 +125,22 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
   const [loadingStep, setLoadingStep] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Optional visitor-supplied Gemini key (kept only in this browser)
+  const [userApiKey, setUserApiKey] = useState<string>(readSavedKey);
+  const [showKeyField, setShowKeyField] = useState<boolean>(() => !!readSavedKey());
+  const hasUserKey = userApiKey.trim().length > 0;
+  const useDemoEngine = IS_STATIC_DEMO && !hasUserKey;
+
+  const handleKeyChange = (val: string) => {
+    setUserApiKey(val);
+    try {
+      if (val.trim()) localStorage.setItem(KEY_STORAGE, val.trim());
+      else localStorage.removeItem(KEY_STORAGE);
+    } catch {
+      /* storage unavailable; key still works for this visit */
+    }
+  };
+
   // Sync archetype slots when player count changes
   const handlePlayerCountChange = (count: number) => {
     setPlayerCount(count);
@@ -140,25 +170,42 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
 
   // Generate with Gemini AI via Server Endpoint
   const handleGenerateAI = async () => {
+    // Portfolio/demo build with no visitor key: use the built-in engine.
+    if (useDemoEngine) {
+      handleGenerateProcedural();
+      return;
+    }
+
     setLoading(true);
     setErrorMsg(null);
     setLoadingStep('Consulting the master playwright (Gemini 3.8 Flash)...');
     soundFX.playDramaticSting();
 
+    const request = {
+      scenario,
+      era,
+      tone,
+      difficulty,
+      playerCount,
+      archetypes,
+      customVictim,
+      specialTwist,
+    };
+
     try {
+      // Visitor supplied their own key: call Gemini straight from the browser.
+      if (hasUserKey) {
+        setLoadingStep('Gemini is writing your mystery (this can take a minute)...');
+        const game = await generateMysteryInBrowser(userApiKey.trim(), request);
+        soundFX.playUnlockSuccess();
+        onGameCreated(game);
+        return;
+      }
+
       const response = await fetch('/api/generate-mystery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scenario,
-          era,
-          tone,
-          difficulty,
-          playerCount,
-          archetypes,
-          customVictim,
-          specialTwist,
-        }),
+        body: JSON.stringify(request),
       });
 
       if (!response.ok) {
@@ -428,6 +475,63 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
           </div>
         </div>
 
+        {/* Demo mode notice + optional visitor API key */}
+        {IS_STATIC_DEMO && (
+          <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-400 space-y-3">
+            <div className="flex items-start gap-3">
+              <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-zinc-200 font-semibold">
+                  {hasUserKey ? 'Live AI mode: using your Gemini key' : 'Demo mode: instant mysteries from the built-in logic engine'}
+                </p>
+                <p>
+                  {hasUserKey
+                    ? 'Your key stays in this browser and is sent only to Google.'
+                    : 'Want fully AI-written mysteries? Add your own free Gemini API key. It stays in your browser and is sent only to Google.'}
+                </p>
+              </div>
+            </div>
+            {!showKeyField ? (
+              <button
+                type="button"
+                onClick={() => setShowKeyField(true)}
+                className="text-amber-300 hover:text-amber-200 underline underline-offset-2"
+              >
+                Use my own Gemini API key
+              </button>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={userApiKey}
+                  onChange={(e) => handleKeyChange(e.target.value)}
+                  placeholder="Paste your Gemini API key"
+                  aria-label="Gemini API key"
+                  className="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 placeholder-zinc-500"
+                />
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-300 hover:text-amber-200 underline underline-offset-2 whitespace-nowrap"
+                >
+                  Get a free key
+                </a>
+                {hasUserKey && (
+                  <button
+                    type="button"
+                    onClick={() => handleKeyChange('')}
+                    className="text-zinc-400 hover:text-zinc-200 underline underline-offset-2 whitespace-nowrap"
+                  >
+                    Forget key
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Error message / Notice */}
         {errorMsg && (
           <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/80 text-amber-200 text-xs flex items-start gap-3">
@@ -452,6 +556,7 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
           )}
 
           {/* Instant Procedural Generation Option */}
+          {!useDemoEngine && (
           <button
             type="button"
             onClick={handleGenerateProcedural}
@@ -462,6 +567,7 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
             <Dice5 className="w-4 h-4 text-amber-400" />
             <span>Instant Procedural Build</span>
           </button>
+          )}
 
           {/* AI Generation with Gemini 3.8 Flash */}
           <button
@@ -478,7 +584,7 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({ onGameCreated, onC
             ) : (
               <>
                 <Wand2 className="w-4 h-4" />
-                <span>Generate Mystery with Gemini AI</span>
+                <span>{useDemoEngine ? 'Generate Mystery' : 'Generate Mystery with Gemini AI'}</span>
               </>
             )}
           </button>
