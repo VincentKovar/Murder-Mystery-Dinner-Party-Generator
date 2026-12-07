@@ -23,7 +23,7 @@
 
 ## Live Deployments
 
-- **GitHub Pages (Static Edition):** [https://vravok.github.io/noir-and-alibi/](https://vravok.github.io/noir-and-alibi/)
+- **GitHub Pages (Static Edition):** [https://vincentkovar.github.io/noir-and-alibi/](https://vravok.github.io/noir-and-alibi/)
 - **Production Full-Stack App (with Server-Side Gemini AI):** [https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app](https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app)
 
 > **Static vs. Full-Stack Note:** On GitHub Pages, the client bundle runs all three built-in mysteries, the instant procedural mystery generator, suspect dossiers, interactive logic grid, secret ballots, and printable party kits completely offline in the browser. Full-stack hosting (`server.ts`) additionally unlocks live narrative generation via the Gemini API.
