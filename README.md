@@ -10,13 +10,13 @@
 
 <p align="center">
   <a href="https://vincentkovar.github.io/noir-and-alibi/">
-    <img src="https://img.shields.io/badge/GitHub%20Pages-Live%20Static%20Site-d97706?style=for-the-badge&logo=github" alt="GitHub Pages" />
+    <img src="./docs/badges/github-pages.svg" alt="GitHub Pages" />
   </a>
   <a href="https://ais-pre-qs4qfvl4t6pxbw4ttx34yc-34532325946.us-west2.run.app">
-    <img src="https://img.shields.io/badge/Production%20App-Full--Stack%20AI-059669?style=for-the-badge&logo=googlecloud" alt="Production Live App" />
+    <img src="./docs/badges/production-app.svg" alt="Production Live App" />
   </a>
-  <img src="https://img.shields.io/badge/Players-4--6%20Guests-18181b?style=for-the-badge" alt="4 to 6 Players" />
-  <img src="https://img.shields.io/badge/React-19%20%7C%20TypeScript-3178c6?style=for-the-badge&logo=typescript" alt="React 19 & TypeScript" />
+  <img src="./docs/badges/players.svg" alt="4 to 6 Players" />
+  <img src="./docs/badges/react-typescript.svg" alt="React 19 & TypeScript" />
 </p>
 
 ---
